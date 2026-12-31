@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Nordlys · Sund / 60m</title><style>body{margin:0;background:#163642;color:#fff;font:14px system-ui;overflow:hidden}canvas{touch-action:none}aside{position:absolute;bottom:4%;left:3%;padding:16px 21px;border:1px solid #ffffff40;background:#071f2fdb;border-radius:18px;line-height:1.8}b{letter-spacing:3px;color:#93e9d0}button{border:none;border-radius:30px;background:#adf9dd;color:#12332c;padding:10px 16px;font-weight:bold;cursor:pointer;margin:8px 4px 5px 0}small{color:#c7dfe7;display:block}</style><aside id=panel><b>NORDLYS　 /　 02.5 · SUND</b><div id=stat>载入中…</div><button id=vr>进入 VR</button><button id=go>巡航 / 暂停</button><button id=home>复位</button><small>坐姿 · 右 A 巡航 / 暂停 · B 停船 · 左 X 复位 · Y 帧率<br>拖动环视 · 空格巡航 · ↑ 划桨 · R 复位 · H 隐藏</small><div id=msg></div></aside><script>/*The MIT License
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Nordlys · Lund / 60m</title><style>body{margin:0;background:#163642;color:#fff;font:14px system-ui;overflow:hidden}canvas{touch-action:none}aside{position:absolute;bottom:4%;left:3%;padding:16px 21px;border:1px solid #ffffff40;background:#071f2fdb;border-radius:18px;line-height:1.8}b{letter-spacing:3px;color:#93e9d0}button{border:none;border-radius:30px;background:#adf9dd;color:#12332c;padding:10px 16px;font-weight:bold;cursor:pointer;margin:8px 4px 5px 0}small{color:#c7dfe7;display:block}</style><aside id=panel><b>NORDLYS　 /　 02.6 · LUND</b><div id=stat>载入中…</div><button id=vr>进入 VR</button><button id=go>巡航 / 暂停</button><button id=home>复位</button><small>坐姿 · 右 A 巡航 / 暂停 · B 停船 · 左 X 复位 · Y 帧率<br>拖动环视 · 空格巡航 · ↑ 划桨 · R 复位 · H 隐藏</small><div id=msg></div></aside><script>/*The MIT License
 
 Copyright © 2010-2023 three.js authors
 
@@ -73,10 +73,18 @@ float low=(1.-smoothstep(0.,3.4,y))*(1.-smoothstep(30.,115.,d));vec2 rockuv=vec2
 c=mix(c,texture2D(photo,rockuv*vec2(.5,1.)).rgb,.66*low);c*=mix(.58,1.,smoothstep(.0,.53,y));c=mix(c,vec3(.57,.72,.79),fog*.68);
 if(flip<0.){c=c*(1.-.84*houseSample.a)+.84*houseSample.rgb;c*=vec3(.75,.87,.93);}gl_FragColor=vec4(c,1.);}`);terrain.uniforms.flip={value:1};
 function ramp(a,b,x){let s=max(0,min(1,(x-a)/(b-a)));return s*s*(3-2*s)}
-function bankDepth(a,h){let contour=h+2*sin(a*21);return 241+4*sin(11*a)+2*cos(23*a)+13*ramp(27,50,h)+mixDepth(a,contour)}
-function relief(a,x,y,shore,rad,depth){let blend=ramp(.21,.436,a)*(1-ramp(2.80,3.14,a)),h=2*shore*y;let D=bankDepth(a,h);return [rad+(D-rad)*blend,depth*y*(.96+.50*pow(max(0,y),3))*(1-blend)+blend*D*y*(.96+.55*ramp(.72,1.28,y))]}
+function bankDepth(a,h){
+ let local=ramp(.39,.54,a)*(1-ramp(.85,1.19,a));
+ let edge=241+4*sin(11*a)+2*cos(23*a);
+ let flank=253+4*sin(a*5.3)+1.7*cos(a*13);
+ let base=flank+(256-flank)*local;
+ let near=edge+(base-edge)*ramp(3,34,h);
+ let far=510+155*cos(1.4*a);
+ let t=ramp(135+35*local,664,h);
+ return 1/((1-t)/near+t/far);
+}
+function relief(a,x,y,shore,rad,depth){let blend=ramp(.10,.44,a)*(1-ramp(2.80,3.14,a)),h=2*shore*y;let D=bankDepth(a,h);return [rad+(D-rad)*blend,depth*y*(.96+.50*pow(max(0,y),3))*(1-blend)+blend*D*y*(.96+.55*ramp(.72,1.28,y))]}
 
-function mixDepth(a,h){return (117*ramp(72,139,h)+161*ramp(133,211,h)+229*ramp(201,329,h))*(1-.76*ramp(.74,1.38,a))}
 const geo=new T.BufferGeometry(),xyz=[],uv=[],ids=[];let N=768,M=54;
 for(let i=0;i<=N;i++){let a=(i/N-.5)*2*PI,t=Math.asin(sin(a)),x=384+min(384,max(-384,384*t/1.12)),k=abs(t),left=t<0;
 if(k>1.12&&left)x=(k-1.12)*225;if(!left&&a>1.12){let t=(a-1.12)/(PI-1.12);x=768+767*(t+.80*t*(1-t)*(1-t));}
